@@ -37,27 +37,27 @@ public class ReviewCli implements ApplicationRunner {
     this.publisher = publisher;
   }
 
-  /** 执行审查；退出码非零时结束进程。 */
+  /** 命令行模式执行一次审查并退出；服务模式不做任何事。 */
   @Override
   public void run(ApplicationArguments args) {
-    int code = execute(args);
-    if (code != CODE_OK) {
-      System.exit(code);
+    if (!RunMode.isCli(args.getSourceArgs())) {
+      return;
     }
+    System.exit(execute(args));
   }
 
   /**
    * 执行一次审查并返回退出码。
    *
-   * @param args 启动参数；从 --owner / --repo / --pr 读取，缺省为 Gokusun-L / github-pr-reviewer / 1；
-   *     带 --post 时把审查结果发成 PR 行内评论
+   * @param args 启动参数；从 --owner / --repo / --pr 读取，--pr 必须显式给出且为整数，
+   *     --owner / --repo 缺省为 Gokusun-L / github-pr-reviewer；带 --post 时把审查结果发成 PR 行内评论
    * @return 0 成功；1 审查失败；2 输入或环境错误
    */
   int execute(ApplicationArguments args) {
     try {
       String owner = option(args, "owner", "Gokusun-L");
       String repo = option(args, "repo", "github-pr-reviewer");
-      int pr = parsePr(option(args, "pr", "1"));
+      int pr = parsePr(requiredValue(args, "pr"));
       PipelineResult result = pipeline.run(owner, repo, pr);
       print(result);
       if (args.containsOption("post")) {
@@ -136,6 +136,15 @@ public class ReviewCli implements ApplicationRunner {
   private static String option(ApplicationArguments args, String name, String fallback) {
     List<String> values = args.getOptionValues(name);
     return values == null ? fallback : values.get(0);
+  }
+
+  /** 取必填选项的值；该选项缺失或没有值时抛出 IllegalArgumentException。 */
+  private static String requiredValue(ApplicationArguments args, String name) {
+    List<String> values = args.getOptionValues(name);
+    if (values == null || values.isEmpty()) {
+      throw new IllegalArgumentException("--" + name + " 缺少值");
+    }
+    return values.get(0);
   }
 
   /** 把 --pr 的值转成整数；非数字时抛出 IllegalArgumentException。 */

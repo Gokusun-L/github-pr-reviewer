@@ -77,6 +77,39 @@ class ReviewCliTest {
   }
 
   @Test
+  void barePrReturnsTwo() {
+    ReviewCli cli = cliFor(MINIMAL_DIFF);
+
+    int code = cli.execute(new DefaultApplicationArguments("--pr"));
+
+    assertThat(code).isEqualTo(ReviewCli.CODE_INPUT_ERROR);
+  }
+
+  @Test
+  void missingPrReturnsTwo() {
+    ReviewCli cli = cliFor(MINIMAL_DIFF);
+
+    int code = cli.execute(new DefaultApplicationArguments());
+
+    assertThat(code).isEqualTo(ReviewCli.CODE_INPUT_ERROR);
+  }
+
+  @Test
+  void serverModeRunDoesNotReview() {
+    ReviewCli cli =
+        new ReviewCli(
+            new ReviewPipeline(
+                (owner, repo, pr) -> {
+                  throw new AssertionError("服务模式不得发起审查");
+                },
+                new UnifiedDiffParser(),
+                reviewService("{\"findings\":[]}")),
+            MUST_NOT_PUBLISH);
+
+    cli.run(new DefaultApplicationArguments());
+  }
+
+  @Test
   void illegalStateReturnsTwo() {
     ReviewCli cli = cliThatThrows(new IllegalStateException("github.token 未配置"));
 
