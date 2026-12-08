@@ -8,12 +8,22 @@ public class GitHubProperties {
 
   private String token;
 
+  private String webhookSecret;
+
   public String getToken() {
     return token;
   }
 
   public void setToken(String token) {
     this.token = token;
+  }
+
+  public String getWebhookSecret() {
+    return webhookSecret;
+  }
+
+  public void setWebhookSecret(String webhookSecret) {
+    this.webhookSecret = webhookSecret;
   }
 
   @PostConstruct
