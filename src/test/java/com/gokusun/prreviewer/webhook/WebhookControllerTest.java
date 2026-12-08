@@ -88,6 +88,23 @@ class WebhookControllerTest {
   }
 
   @Test
+  void emptyBodyReturns401() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/webhook/github")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("X-Hub-Signature-256", "sha256=deadbeef"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void emptyBodyWithoutHeaderReturns401() throws Exception {
+    mockMvc
+        .perform(post("/api/webhook/github").contentType(MediaType.APPLICATION_JSON))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
   void blankSecretFailsFast() {
     GitHubProperties properties = new GitHubProperties();
     properties.setWebhookSecret("  ");

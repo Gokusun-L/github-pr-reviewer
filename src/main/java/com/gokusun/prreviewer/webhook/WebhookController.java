@@ -47,7 +47,7 @@ public class WebhookController {
    */
   @PostMapping("/api/webhook/github")
   public ResponseEntity<Void> receive(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestHeader(value = "X-Hub-Signature-256", required = false) String signature,
       @RequestHeader(value = "X-GitHub-Event", required = false) String event) {
     if (!verifier.verify(secret, body, signature)) {
